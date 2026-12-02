@@ -19,15 +19,46 @@ def normalize(text: str) -> str:
     text = "".join(char for char in text if unicodedata.category(char) != "Mn")
     return re.sub(r"\s+", " ", text).strip()
 
+def split_into_chunks(text: str, max_chars: int = 900) -> list[str]:
+    words = text.split()
+    chunks = []
+    current = ""
+
+    for word in words:
+        candidate = f"{current} {word}".strip()
+
+        if len(candidate) > max_chars and current:
+            chunks.append(current)
+            current = word
+        else:
+            current = candidate
+
+    if current:
+        chunks.append(current)
+
+    return chunks
+
 
 def load_passages() -> list[dict[str, str]]:
     passages = []
     for path in sorted(DOCUMENT_DIR.glob("*.md")):
         content = path.read_text(encoding="utf-8")
-        for i, paragraph in enumerate(content.split("\n\n"), start=1):
+        passage_number = 0
+
+        for paragraph in content.split("\n\n"):
             paragraph = paragraph.strip()
-            if paragraph and not paragraph.startswith("#"):
-                passages.append({"source": path.name, "passage_id": f"{path.stem}-{i}", "text": paragraph})
+
+            if not paragraph or paragraph.startswith("#"):
+                continue
+
+            for chunk in split_into_chunks(paragraph):
+                passage_number += 1
+                passages.append({
+                    "source": path.name,
+                    "passage_id": f"{path.stem}-{passage_number}",
+                    "text": chunk,
+                })
+
     return passages
 
 
