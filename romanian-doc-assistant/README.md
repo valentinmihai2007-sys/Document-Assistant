@@ -1,13 +1,17 @@
 # Romanian Document Assistant
 
-A small, explainable retrieval API for asking questions about a collection of Romanian university documents. The first version retrieves relevant passages and returns them with citations; it does not invent answers when retrieval is weak.
+A small retrieval API for asking questions about Romanian university documents. It returns source passages and can optionally use a locally running Ollama model to write a concise answer grounded in those passages.
 
 ## Run locally
 
 1. Create and activate a Python virtual environment.
 2. Install dependencies with `pip install -r requirements.txt`.
-3. Start the API with `uvicorn app.main:app --reload`.
-4. Open `http://127.0.0.1:8000/docs` and try `POST /ask`.
+3. (Optional answer generation) Start Ollama and install a model locally. In PowerShell, set `OLLAMA_MODEL` to the exact name of that installed model, for example `$env:OLLAMA_MODEL = "your-model-name"`.
+4. Start the API with `python -m uvicorn app.main:app --reload`.
+5. Open `http://127.0.0.1:8000/docs` and try `POST /ask`.
+
+Without `OLLAMA_MODEL`, the API stays in retrieval-only mode and returns citations with a fallback message. The Ollama model must be running locally and available through its `/api/chat` endpoint.
+For slow CPU-only inference, the Ollama request timeout defaults to 300 seconds. Override it in PowerShell with `$env:OLLAMA_TIMEOUT_SECONDS = "120"` if needed.
 
 ## Example request
 
@@ -15,13 +19,14 @@ A small, explainable retrieval API for asking questions about a collection of Ro
 {"question": "Cum pot solicita o adeverință de student?"}
 ```
 
-The response includes retrieved excerpts, source names, and relevance scores. Replace the sample documents in `data/documents/` with public documents you are allowed to use. Keep a small set of manually checked questions in `data/evaluation.jsonl` to measure retrieval quality as you make changes.
+The response includes the answer, answer mode, retrieved excerpts, source names, and relevance scores. Replace the sample documents in `data/documents/` with public documents you are allowed to use. Keep a small set of manually checked questions in `data/evaluation.jsonl` to measure retrieval quality as you make changes.
 
 ## Current scope
 
 - FastAPI endpoint for question answering
 - Romanian text normalization and TF-IDF retrieval
 - Source excerpts for traceable answers
-- A conservative fallback when no passage is sufficiently relevant
+- Optional local answer generation grounded in retrieved passages
+- A conservative fallback when no model is configured or available
 
 This is a portfolio prototype, not an official university service. Verify answers against the cited source.

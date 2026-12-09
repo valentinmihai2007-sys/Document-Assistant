@@ -1,20 +1,21 @@
-{"question":"Ce tipuri de burse poate acorda UTCN din fonduri de la bugetul de stat?","expected_source":"bursa.md"}
-{"question":"Cine poate primi burse finanțate de la bugetul de stat?","expected_source":"bursa.md"}
-{"question":"Pe ce perioadă se atribuie bursele și când încetează acordarea lor?","expected_source":"bursa.md"}
-{"question":"Ce condiție privind creditele trebuie să îndeplinească studenții din anii superiori pentru bursele de performanță?","expected_source":"bursa.md"}
-{"question":"Care sunt condițiile pentru acordarea burselor sociale studenților din anul I?","expected_source":"bursa.md"}
-{"question":"Ce tipuri de burse sociale pot fi acordate studenților din anii superiori?","expected_source":"bursa.md"}
-{"question":"Care sunt condițiile pentru acordarea burselor sociale studenților din anii superiori?","expected_source":"bursa.md"}
-{"question":"Ce tipuri de burse sociale ocazionale pot fi acordate studenților?","expected_source":"bursa.md"}
-{"question":"Care sunt condițiile pentru acordarea burselor sociale ocazionale studenților?","expected_source":"bursa.md"}
-{"question":"Cum se acordă bursa de performanță academică studenților din anul I în semestrul I?","expected_source":"bursa.md"}
-{"question":"Care sunt mediile minime prevăzute pentru bursele de performanță academică de nivel I?","expected_source":"bursa.md"}
-{"question":"Se poate cumula bursa socială cu alte tipuri de burse?","expected_source":"bursa.md"}
-{"question":"Care sunt condițiile generale de vârstă și finanțare pentru acordarea burselor sociale?","expected_source":"bursa.md"}
-{"question":"Ce documente sunt necesare pentru un dosar de bursă socială?","expected_source":"bursa.md"}
-{"question":"În ce situații este necesară o anchetă socială pentru dosarul de bursă socială?","expected_source":"bursa.md"}
-{"question":"În cât timp trebuie depusă cererea pentru o bursă socială ocazională după producerea evenimentului?","expected_source":"bursa.md"}
-{"question":"Cine se poate califica pentru bursa socială ocazională pentru îmbrăcăminte și încălțăminte?","expected_source":"bursa.md"}
-{"question":"Ce documente se depun pentru bursa socială ocazională de maternitate?","expected_source":"bursa.md"}
-{"question":"Ce documente justificative sunt cerute pentru bursa socială ocazională în caz de deces?","expected_source":"bursa.md"}
-{"question":"Ce se întâmplă dacă dosarul pentru bursa socială este incomplet după expirarea termenului de depunere?","expected_source":"bursa.md"}
+{"question":"Ce tipuri de burse poate acorda UTCN din fonduri de la bugetul de stat?","expected_source":"bursa.md","expected_evidence":"burse de performanţă sportivă"}
+{"question":"Cine poate primi burse finanțate de la bugetul de stat?","expected_source":"bursa.md","expected_evidence":"se acordă burse doar pentru studenții"}
+{"question":"Ce condiție privind creditele trebuie să îndeplinească studenții din anii superiori pentru bursele de performanță?","expected_source":"bursa.md","expected_evidence":"60 credite/an universitar"}
+{"question":"Se poate cumula bursa socială cu alte tipuri de burse?","expected_source":"bursa.md","expected_evidence":"Bursele sociale se cumulează cu alte tipuri de burse"}
+{"question":"În cât timp trebuie depusă cererea pentru o bursă socială ocazională după producerea evenimentului?","expected_source":"bursa.md","expected_evidence":"în termen de 60 de zile"}
+{"question":"Care sunt lunile semestrului I pentru acordarea burselor?","expected_source":"bursa.md","expected_evidence":"semestrul I: lunile octombrie – februarie"}
+{"question":"În ce luni se desfășoară semestrul II pentru acordarea burselor?","expected_source":"bursa.md","expected_evidence":"semestrul II: lunile martie – iulie"}
+{"question":"Până la ce vârstă se poate acorda bursa socială?","expected_source":"bursa.md","expected_evidence":"până la împlinirea vârstei de 35 de ani"}
+{"question":"Câte credite nepromovate pot avea studenții cel mult pentru a fi beneficiari ai bursei sociale?","expected_source":"bursa.md","expected_evidence":"cel mult 10 credite nepromovate"}
+{"question":"Ce medie minimă este prevăzută pentru bursa de performanță academică nivel I la licență?","expected_source":"bursa.md","expected_evidence":"9,00 la ciclul de licenţă"}
+{"question":"Care este media minimă prevăzută pentru bursa de performanță academică nivel II?","expected_source":"bursa.md","expected_evidence":"nu mai puțin de 7,00"}
+{"question":"Cum se acordă bursa de performanță academică studenților din anul I în semestrul I?","expected_source":"bursa.md","expected_evidence":"descrescătoare a mediei de admitere"}
+{"question":"De la ce an de studiu se poate acorda bursa pentru performanță științifică la licență?","expected_source":"bursa.md","expected_evidence":"se poate acorda începând cu anul al II-lea"}
+{"question":"Pe ce tip de locuri de studiu se acordă bursele din fonduri de la bugetul de stat?","expected_source":"bursa.md","expected_evidence":"înmatriculați pe locurile finanțate de la bugetul de stat"}
+{"question":"Ce categorii de burse sociale ocazionale sunt menționate în regulament?","expected_source":"bursa.md","expected_evidence":"bursa pentru ajutor social ocazional de maternitate"}
+{"question":"Ce venit maxim pe membru de familie este prevăzut pentru bursa de îmbrăcăminte și încălțăminte?","expected_source":"bursa.md","expected_evidence":"mai mare de 50% din salariul minim net la nivel naţional"}
+{"question":"Ce document se cere pentru bursa socială ocazională de maternitate?","expected_source":"bursa.md","expected_evidence":"copie a certificatului de naştere al copilului"}
+{"question":"Cum se calculează venitul pentru studenții până la 26 de ani?","expected_source":"bursa.md","expected_evidence":"luând în calcul toate veniturile nete"}
+{"question":"Ce venituri se iau în calcul pentru studenții cu vârsta între 26 și 35 de ani?","expected_source":"bursa.md","expected_evidence":"doar de veniturile personale ale acestora"}
+{"question":"Cum sunt plătite bursele studenților?","expected_source":"bursa.md","expected_evidence":"virează bursele în conturile personale de card"}
+{"question":"Se pot completa dosarele de bursă socială după expirarea termenului de depunere?","expected_source":"bursa.md","expected_evidence":"Completarea acestor dosare ulterior depunerii nu este posibilă"}
