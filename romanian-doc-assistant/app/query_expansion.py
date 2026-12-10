@@ -7,7 +7,8 @@ from app.text_utils import normalize
 # related search terms; do not add facts that reveal the answer.
 SYNONYMS = {
     "varst": ("limita", "implinirea", "ani"),
-    "categori": ("tip", "tipuri", "feluri"),
+    "categori": ("tip", "tipuri", "feluri", "grupeaza", "urmatoarele"),
+    "tipur": ("categorie", "categorii", "feluri", "grupeaza", "urmatoarele"),
     "plat": ("vireaza", "virare", "transfer", "cont", "conturi", "card"),
     "complet": ("completarea", "ulterior", "depunerii", "termen", "dosar", "dosare"),
 }

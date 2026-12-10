@@ -21,6 +21,16 @@ For slow CPU-only inference, the Ollama request timeout defaults to 300 seconds.
 
 The response includes the answer, answer mode, retrieved excerpts, source names, and relevance scores. Replace the sample documents in `data/documents/` with public documents you are allowed to use. Keep a small set of manually checked questions in `data/evaluation.jsonl` to measure retrieval quality as you make changes.
 
+## Review generated answers
+
+`data/answer_evaluation.jsonl` contains answerable and unanswerable scholarship questions, expected key facts, and citation evidence. Review each question through `POST /ask` and check that:
+
+- the answer includes the expected facts without adding unsupported details;
+- the citation supports those facts;
+- unanswerable questions receive a clear abstention instead of an invented answer.
+
+This set is a manual review checklist; it is not an automated LLM-quality score.
+
 ## Current scope
 
 - FastAPI endpoint for question answering
