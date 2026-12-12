@@ -21,15 +21,29 @@ For slow CPU-only inference, the Ollama request timeout defaults to 300 seconds.
 
 The response includes the answer, answer mode, retrieved excerpts, source names, and relevance scores. Replace the sample documents in `data/documents/` with public documents you are allowed to use. Keep a small set of manually checked questions in `data/evaluation.jsonl` to measure retrieval quality as you make changes.
 
-## Review generated answers
+## Evaluate generated answers
 
-`data/answer_evaluation.jsonl` contains answerable and unanswerable scholarship questions, expected key facts, and citation evidence. Review each question through `POST /ask` and check that:
+`data/answer_evaluation.jsonl` contains answerable and unanswerable scholarship questions, expected key facts, and citation evidence. First start the API in one terminal from the project folder:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Keep it running. In a second terminal, from the same project folder, call `/ask` for each case and print the responses alongside heuristic checks:
+
+```powershell
+py -m app.evaluate_answers --top-k 3
+```
+
+Use `--limit 2` to run only the first two rows, `--top-k 1` to compare retrieval depth, or `--timeout 600` for slow local generation. Each row makes a real `/ask` request, so a full run can take several minutes when Ollama is running on CPU.
+
+The script classifies each case as `RETRIEVAL_MISS`, `GENERIC_ANSWER`, `GENERATION_UNAVAILABLE`, `ANSWER_NEEDS_REVIEW`, or a heuristic match/abstention. It checks normalized expected-fact phrases, expected source/evidence phrases, and common abstention phrases. These checks are only flags for review: paraphrases can be reported as misses, and a phrase match does not prove that the answer is correct. Manually verify that:
 
 - the answer includes the expected facts without adding unsupported details;
 - the citation supports those facts;
 - unanswerable questions receive a clear abstention instead of an invented answer.
 
-This set is a manual review checklist; it is not an automated LLM-quality score.
+This is a repeatable checklist runner, not an automated semantic or LLM-quality score.
 
 ## Current scope
 
