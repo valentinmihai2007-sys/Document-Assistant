@@ -92,6 +92,79 @@ def load_passages(max_chars: int = 900) -> list[dict[str, str]]:
     return passages
 
 
+def select_generation_citations(question: str, citations: list[dict]) -> list[dict]:
+    """Use a focused passage for question patterns with a clear evidence shape.
+
+    All retrieved citations are still returned by /ask. This only reduces or
+    reorders the evidence sent to the language model for tested question types.
+    """
+    if not citations:
+        return []
+
+    normalized_question = normalize(question)
+    words = normalized_question.split()
+
+    # For type/category questions, prefer a passage that actually enumerates
+    # the options instead of nearby passages that only mention scholarships.
+    asks_for_types = any(
+        word.startswith(("tip", "categori", "fel")) for word in words
+    ) and "burse" in words
+    if asks_for_types:
+        list_passages = []
+        for citation in citations:
+            text = citation.get("excerpt", "")
+            normalized_text = normalize(text)
+            list_items = re.findall(r"(?<!\w)[a-d]\)", text.casefold())
+            if len(list_items) >= 3 and (
+                "categor" in normalized_text or "poate acorda" in normalized_text
+            ):
+                list_passages.append(citation)
+        if list_passages:
+            return [max(list_passages, key=lambda item: item.get("score", 0))]
+
+    # A two-semester question needs a passage that mentions both semesters.
+    asks_for_both_semesters = (
+        any(word.startswith("semestr") for word in words)
+        and any(word.startswith("luna") for word in words)
+        and "i" in words
+        and "ii" in words
+    )
+    if asks_for_both_semesters:
+        semester_passages = [
+            citation for citation in citations
+            if "semestrul i" in normalize(citation.get("excerpt", ""))
+            and "semestrul ii" in normalize(citation.get("excerpt", ""))
+        ]
+        if semester_passages:
+            return [max(semester_passages, key=lambda item: item.get("score", 0))]
+
+    # For eligibility questions, prefer the passage that states the general
+    # full-time/state-funded-place rule over passages about one scholarship type.
+    asks_who_qualifies = "cine" in words and any(
+        word.startswith(("prim", "beneficiar")) for word in words
+    )
+    if asks_who_qualifies:
+        eligibility_passages = [
+            citation for citation in citations
+            if (
+                any(
+                    phrase in normalize(citation.get("excerpt", ""))
+                    for phrase in (
+                        "invatamant cu frecventa",
+                        "invatamantul cu frecventa",
+                    )
+                )
+                and "locurile finantate de la bugetul de stat"
+                in normalize(citation.get("excerpt", ""))
+            )
+        ]
+        if eligibility_passages:
+            return [max(eligibility_passages, key=lambda item: item.get("score", 0))]
+
+    # Keep existing behavior for question types without a focused rule.
+    return citations
+
+
 def generate_answer(question: str, citations: list[dict]) -> tuple[str, str]:
     """Generate a grounded Romanian answer with a locally running Ollama model."""
     if not OLLAMA_MODEL:
@@ -104,6 +177,7 @@ def generate_answer(question: str, citations: list[dict]) -> tuple[str, str]:
     payload = {
         "model": OLLAMA_MODEL,
         "stream": False,
+        "options": {"temperature": 0.1},
         "messages": [
             {
                 "role": "system",
@@ -191,5 +265,10 @@ def ask(request: AskRequest) -> dict:
         answer = "Nu am găsit un pasaj suficient de relevant. Încearcă să reformulezi întrebarea."
         answer_mode = "retrieval_only"
     else:
-        answer, answer_mode = generate_answer(request.question, citations)
+        generation_citations = select_generation_citations(request.question, citations)
+        logger.warning(
+            "Selected passages for answer generation: %s",
+            [item["passage_id"] for item in generation_citations],
+        )
+        answer, answer_mode = generate_answer(request.question, generation_citations)
     return {"answer": answer, "citations": citations, "answer_mode": answer_mode}
