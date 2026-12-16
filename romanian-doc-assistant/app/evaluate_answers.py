@@ -76,6 +76,39 @@ def evaluate_row(row: dict, result: dict) -> tuple[list[str], list[str]]:
     checks = []
     issues = []
 
+    if answer_mode == "retrieval_only":
+        passage_matches_citation = any(
+            normalized_answer == match_text(str(citation.get("excerpt", "")))
+            for citation in citations
+        )
+        checks.append(
+            "Fallback passage matches a returned citation: "
+            f"{'YES' if passage_matches_citation else 'NO'}"
+        )
+        issues.append(
+            "RETRIEVAL_FALLBACK" if passage_matches_citation
+            else "FALLBACK_PASSAGE_UNMATCHED"
+        )
+
+        if row.get("answerable", True):
+            expected_source = row.get("expected_source")
+            source_ok = not expected_source or any(
+                citation.get("source") == expected_source for citation in citations
+            )
+            checks.append(f"Expected source cited: {'YES' if source_ok else 'NO'}")
+
+            expected_evidence = row.get("expected_evidence")
+            evidence_ok = not expected_evidence or match_text(expected_evidence) in citation_text
+            checks.append(f"Expected evidence phrase cited: {'YES' if evidence_ok else 'NO'}")
+            if not source_ok or not evidence_ok:
+                issues.append("RETRIEVAL_MISS")
+            checks.append("Review expected facts in the retrieved passage manually.")
+        elif row.get("abstain_required", True):
+            issues.append("ABSTENTION_NEEDS_REVIEW")
+            checks.append("Retrieved text is not an explicit abstention.")
+
+        return issues, checks
+
     if answer_mode in {"unavailable", "not_configured"}:
         issues.append("GENERATION_UNAVAILABLE" if answer_mode == "unavailable" else "MODEL_NOT_CONFIGURED")
     elif any(normalized_answer.startswith(match_text(prefix)) for prefix in GENERIC_ANSWER_PREFIXES):

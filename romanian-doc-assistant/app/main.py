@@ -22,13 +22,26 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "").strip()
 OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "300"))
 ANSWER_FALLBACK = "Am găsit pasaje relevante. Verifică citatele pentru informațiile disponibile."
+GENERIC_ANSWER_PREFIX = normalize("Am găsit pasaje relevante")
 logger = logging.getLogger(__name__)
 
 
 def split_into_chunks(text: str, max_chars: int = 900) -> list[str]:
     """Prefer natural text/list boundaries and cap oversized passages."""
     text = re.sub(r"\s+", " ", text).strip()
-    units = [unit.strip() for unit in re.split(r"(?<=[.!?;])\s+|(?=[•□])", text) if unit.strip()]
+    # Legal abbreviations such as "Art." and "alin." are not sentence ends.
+    # Protect their periods so chunks don't begin with fragments like "(1), cu...".
+    text = re.sub(
+        r"\b(art|alin|lit|nr|pct)\.",
+        r"\1<abbrdot>",
+        text,
+        flags=re.IGNORECASE,
+    )
+    units = [
+        unit.strip().replace("<abbrdot>", ".")
+        for unit in re.split(r"(?<=[.!?;])\s+|(?=[•□])", text)
+        if unit.strip()
+    ]
     chunks = []
     current = ""
 
@@ -80,14 +93,22 @@ def load_passages(max_chars: int = 900) -> list[dict[str, str]]:
                 continue
             paragraph_number += 1
 
-            for chunk in split_into_chunks(paragraph, max_chars=max_chars):
-                passage_number += 1
-                passages.append({
-                    "source": path.name,
-                    "passage_id": f"{path.stem}-{passage_number}",
-                    "paragraph_id": f"{path.stem}-paragraph-{paragraph_number}",
-                    "text": chunk,
-                })
+            # Keep each legal article together as its own chunking section.
+            # This avoids combining (for example) a death-benefit rule with
+            # the following article's income-calculation rule.
+            sections = re.split(
+                r"(?m)(?=^(?:Articolul\s+\d+|Anexa\s+\d+)\s*$)",
+                paragraph,
+            )
+            for section in sections:
+                for chunk in split_into_chunks(section, max_chars=max_chars):
+                    passage_number += 1
+                    passages.append({
+                        "source": path.name,
+                        "passage_id": f"{path.stem}-{passage_number}",
+                        "paragraph_id": f"{path.stem}-paragraph-{paragraph_number}",
+                        "text": chunk,
+                    })
 
     return passages
 
@@ -103,6 +124,58 @@ def select_generation_citations(question: str, citations: list[dict]) -> list[di
 
     normalized_question = normalize(question)
     words = normalized_question.split()
+
+    # Multi-part questions need one passage for each requested condition.
+    asks_income_by_age = any(word.startswith("venit") for word in words) and any(
+        word.startswith("varst") for word in words
+    )
+    if asks_income_by_age:
+        under_26 = []
+        age_26_to_35 = []
+        for citation in citations:
+            text = normalize(citation.get("excerpt", ""))
+            if "pana la implinirea varstei de 26" in text:
+                under_26.append(citation)
+            if "varsta intre 26 si 35" in text:
+                age_26_to_35.append(citation)
+        if under_26 and age_26_to_35:
+            return [
+                max(under_26, key=lambda item: item.get("score", 0)),
+                max(age_26_to_35, key=lambda item: item.get("score", 0)),
+            ]
+
+    asks_social_age_and_credits = (
+        any(word.startswith("social") for word in words)
+        and any(word.startswith("varst") for word in words)
+        and any(word.startswith("credit") for word in words)
+    )
+    if asks_social_age_and_credits:
+        age_passages = []
+        credit_passages = []
+        for citation in citations:
+            text = normalize(citation.get("excerpt", ""))
+            if "pana la implinirea varstei de 35" in text:
+                age_passages.append(citation)
+            if "credite nepromovate" in text and "bursele sociale" in text:
+                credit_passages.append(citation)
+        if age_passages and credit_passages:
+            return [
+                max(age_passages, key=lambda item: item.get("score", 0)),
+                max(credit_passages, key=lambda item: item.get("score", 0)),
+            ]
+
+    asks_performance_credit_rule = (
+        any(word.startswith("credit") for word in words)
+        and any(word.startswith("performant") for word in words)
+    )
+    if asks_performance_credit_rule:
+        performance_credit_passages = [
+            citation for citation in citations
+            if "anii superiori" in normalize(citation.get("excerpt", ""))
+            and "credite/an universitar" in normalize(citation.get("excerpt", ""))
+        ]
+        if performance_credit_passages:
+            return [max(performance_credit_passages, key=lambda item: item.get("score", 0))]
 
     # For type/category questions, prefer a passage that actually enumerates
     # the options instead of nearby passages that only mention scholarships.
@@ -163,6 +236,11 @@ def select_generation_citations(question: str, citations: list[dict]) -> list[di
 
     # Keep existing behavior for question types without a focused rule.
     return citations
+
+
+def is_generic_answer(answer: str) -> bool:
+    """Detect the generic placeholder instead of treating it as an answer."""
+    return normalize(answer).startswith(GENERIC_ANSWER_PREFIX)
 
 
 def generate_answer(question: str, citations: list[dict]) -> tuple[str, str]:
@@ -271,4 +349,14 @@ def ask(request: AskRequest) -> dict:
             [item["passage_id"] for item in generation_citations],
         )
         answer, answer_mode = generate_answer(request.question, generation_citations)
+        if (
+            answer_mode in {"unavailable", "not_configured"}
+            or is_generic_answer(answer)
+        ) and generation_citations:
+            logger.warning(
+                "Using selected passage as fallback after answer generation mode %s",
+                answer_mode,
+            )
+            answer = "\n\n".join(item["excerpt"] for item in generation_citations)
+            answer_mode = "retrieval_only"
     return {"answer": answer, "citations": citations, "answer_mode": answer_mode}

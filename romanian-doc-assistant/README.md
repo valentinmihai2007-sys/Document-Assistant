@@ -10,7 +10,7 @@ A small retrieval API for asking questions about Romanian university documents. 
 4. Start the API with `python -m uvicorn app.main:app --reload`.
 5. Open `http://127.0.0.1:8000/docs` and try `POST /ask`.
 
-Without `OLLAMA_MODEL`, the API stays in retrieval-only mode and returns citations with a fallback message. The Ollama model must be running locally and available through its `/api/chat` endpoint.
+Without `OLLAMA_MODEL`, or when Ollama fails to generate a useful answer, the API returns the selected document passage in retrieval-only mode along with its citations. The Ollama model must be running locally and available through its `/api/chat` endpoint.
 For slow CPU-only inference, the Ollama request timeout defaults to 300 seconds. Override it in PowerShell with `$env:OLLAMA_TIMEOUT_SECONDS = "120"` if needed.
 
 ## Example request
@@ -37,7 +37,7 @@ py -m app.evaluate_answers --top-k 3
 
 Use `--limit 2` to run only the first two rows, `--top-k 1` to compare retrieval depth, or `--timeout 600` for slow local generation. Each row makes a real `/ask` request, so a full run can take several minutes when Ollama is running on CPU.
 
-The script classifies each case as `RETRIEVAL_MISS`, `GENERIC_ANSWER`, `GENERATION_UNAVAILABLE`, `ANSWER_NEEDS_REVIEW`, or a heuristic match/abstention. It checks normalized expected-fact phrases, expected source/evidence phrases, and common abstention phrases. These checks are only flags for review: paraphrases can be reported as misses, and a phrase match does not prove that the answer is correct. Manually verify that:
+The script classifies each case as `RETRIEVAL_MISS`, `RETRIEVAL_FALLBACK`, `GENERIC_ANSWER`, `GENERATION_UNAVAILABLE`, `ANSWER_NEEDS_REVIEW`, or a heuristic match/abstention. Retrieval-only fallbacks are checked separately from generated answers, including whether the returned passage matches a citation. For generated answers, it checks normalized expected-fact phrases, expected source/evidence phrases, and common abstention phrases. These checks are only flags for review: paraphrases can be reported as misses, and a phrase match does not prove that the answer is correct. Manually verify that:
 
 - the answer includes the expected facts without adding unsupported details;
 - the citation supports those facts;
@@ -51,6 +51,6 @@ This is a repeatable checklist runner, not an automated semantic or LLM-quality 
 - Romanian text normalization and TF-IDF retrieval
 - Source excerpts for traceable answers
 - Optional local answer generation grounded in retrieved passages
-- A conservative fallback when no model is configured or available
+- The selected source passage as a retrieval-only fallback when generation is unavailable or returns a generic placeholder
 
 This is a portfolio prototype, not an official university service. Verify answers against the cited source.
