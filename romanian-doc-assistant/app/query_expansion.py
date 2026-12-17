@@ -20,7 +20,11 @@ SYNONYMS = {
     "social": ("burse sociale", "beneficiari"),
     # Appendix wording for the paperwork differs from the way students ask.
     "document": ("documente necesare", "anexa", "cerere", "certificat"),
-    "matern": ("nastere", "copil", "certificat"),
+    "matern": (
+        "nastere", "copil", "certificat", "ajutor social ocazional",
+        "se vor depune urmatoarele documente",
+    ),
+    "expir": ("expirat", "termenul depunerii", "dosarelor"),
     # The income rules use a formal heading rather than the question's wording.
     "venit": ("determinarea", "venitul lunar mediu net", "membru de familie", "calcul"),
 }

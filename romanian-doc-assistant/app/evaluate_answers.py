@@ -23,6 +23,8 @@ ABSTENTION_PHRASES = (
     "nu se gaseste",
     "nu este mentionat",
     "nu se mentioneaza",
+    "nu este specificat",
+    "nu este specificata",
     "nu sunt precizate",
     "nu se precizeaza",
     "nu pot determina",
@@ -77,12 +79,21 @@ def evaluate_row(row: dict, result: dict) -> tuple[list[str], list[str]]:
     issues = []
 
     if answer_mode == "retrieval_only":
-        passage_matches_citation = any(
-            normalized_answer == match_text(str(citation.get("excerpt", "")))
+        fallback_passages = [
+            match_text(part)
+            for part in re.split(r"\n\s*\n", answer)
+            if match_text(part)
+        ]
+        cited_passages = {
+            match_text(str(citation.get("excerpt", "")))
             for citation in citations
+            if citation.get("excerpt")
+        }
+        passage_matches_citation = bool(fallback_passages) and all(
+            passage in cited_passages for passage in fallback_passages
         )
         checks.append(
-            "Fallback passage matches a returned citation: "
+            "Every fallback passage matches a returned citation: "
             f"{'YES' if passage_matches_citation else 'NO'}"
         )
         issues.append(
