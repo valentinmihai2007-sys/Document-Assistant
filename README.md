@@ -1,6 +1,6 @@
 # Scholarship Document Assistant
 
-A small FastAPI project that retrieves relevant passages from Romanian Markdown documents and can use a locally running Ollama model to write an answer grounded in those passages. The current way to try the API is FastAPI's Swagger page at `/docs`.
+A small FastAPI project that retrieves relevant passages from university scholarship documents and can use a locally running Ollama model to write an answer grounded in those passages. The current way to try the API is FastAPI's Swagger page at `/docs`.
 
 ## Requirements
 
